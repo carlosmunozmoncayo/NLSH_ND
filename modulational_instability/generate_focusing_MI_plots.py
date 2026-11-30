@@ -123,7 +123,9 @@ if __name__ == "__main__":
         else:
             q0i = q0i + eps_p * np.cos(k_perturbation * sol.x)
         # q0i += eps_p * np.cos(k_perturbation * sol.x) 
-        r = sol.run(q0i, q1i,Tfinal,dt, method="ars222", relaxation=True,n_snapshots=300)
+        # ARS(4,4,3), as stated in the paper (Sec. 5.2) and used for Fig. 3. With ars222 the
+        # NLS recurrence is not shifted by half a period in x, unlike the published figure.
+        r = sol.run(q0i, q1i,Tfinal,dt, method="ars443", relaxation=True,n_snapshots=300)
         r_list.append(r)
 
     x = sol.x

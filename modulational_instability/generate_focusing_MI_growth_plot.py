@@ -14,7 +14,7 @@ Each run is shown only up to its first maximum (the end of the linear regime);
 the recurrence that follows is shown in the contour plot made by
 `generate_focusing_MI_plots.py`.
 
-Output: focusing_MI_growth.pdf
+Output: focusing_MI_growth.pdf (written next to this script)
 """
 import os
 import sys
@@ -113,4 +113,4 @@ if __name__ == "__main__":
     ax.legend(loc='center right', fontsize=fs2, frameon=False, handlelength=2.2)
     keep_texts_inside(ax)
 
-    plt.savefig(os.path.join(HERE, '../paper/figures/focusing_MI_growth.pdf'))
+    plt.savefig(os.path.join(HERE, 'focusing_MI_growth.pdf'))

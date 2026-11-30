@@ -25,6 +25,7 @@ for frame in [0,5,7]:
     rho = np.sqrt(psi_real**2 + psi_imag**2)    
     rho_slice = gridtools.grid_output_2d(sol, 0, x_slice, yout)**2 + gridtools.grid_output_2d(sol, 3, x_slice, yout)**2
     rhos.append(rho)
+    rho_slices.append(rho_slice)  # was never appended -> IndexError in the bottom-row plots
 
 
 fig, ax = plt.subplots(2,3,figsize=(12,8))

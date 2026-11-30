@@ -1,5 +1,5 @@
 ### Convergence of ground state solutions
-To reproduce the results in Section 6.3 of the paper, run the following commands 
+To reproduce the results in Section 6.1.3 of the paper, run the following commands 
 from this directory:
 
 ```bash
