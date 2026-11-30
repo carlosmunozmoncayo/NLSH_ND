@@ -1,6 +1,17 @@
 import numpy as np
 import matplotlib.pyplot as plt
+import plane_wave_rectangle_nlsh as pw
 from plane_wave_rectangle_nlsh import setup, plane_wave_NLSH_2D
+
+# Figure 12 (Appendix B) was produced with a plane wave of wavenumber |k| = 2 in the
+# diagonal direction, i.e. k = (sqrt(2), sqrt(2)), on the periodic box of side
+# 4*pi/(|k|*sqrt(2)) = sqrt(2)*pi. The module default (|k| = 1, side 2*sqrt(2)*pi) is the
+# Section 6.2.1 / Figure 6 setup. The original script used the module default for the
+# initial condition but k = (sqrt(2), sqrt(2)) for the exact solution, so the two did not
+# match. setup() reads these module globals, so set them consistently here.
+pw.k_wavenumber = 2.0
+pw.L_x = pw.L_y = (4*np.pi/pw.k_wavenumber)/np.sqrt(2)
+kx = ky = pw.k_wavenumber/np.sqrt(2)   # = sqrt(2)
 
 #Same convergence test, only using the SharpClaw solver instead of the FV solver.
 tau_list = [1, 0.1, 0.01, 0.001]
@@ -38,7 +49,7 @@ else:
             q1[0, :, :] = q[1, :, :] + 1j * q[4, :, :]
             q1[1, :, :] = q[2, :, :] + 1j * q[5, :, :]
             X, Y = claw.frames[-1].state.grid.p_centers
-            q0_real, q0_imag, q1_real, q1_imag, q2_real, q2_imag= plane_wave_NLSH_2D(X, Y, tfinal, kappa, sigma, np.sqrt(2), np.sqrt(2), tau=tau, p=pnonlinear, branch="physical")
+            q0_real, q0_imag, q1_real, q1_imag, q2_real, q2_imag= plane_wave_NLSH_2D(X, Y, tfinal, kappa, sigma, kx, ky, tau=tau, p=pnonlinear, branch="physical")
             q0_exact = q0_real + 1j * q0_imag
             q1_exact = np.zeros_like(q1, dtype=complex)
             q1_exact[0, :, :] = q1_real + 1j * q1_imag

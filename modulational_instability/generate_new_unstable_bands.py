@@ -2,7 +2,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.colors as colors
 from matplotlib.ticker import MaxNLocator, FormatStrFormatter
-from cmcrameri import cm
 
 fs1 = 15
 fs2 = 15
@@ -32,7 +31,7 @@ lower_bounds = [vectorized_band_boundaries(tau_list, p)[0] for p in p_list]
 upper_bounds = [vectorized_band_boundaries(tau_list, p)[1] for p in p_list]
 
 # one norm for all three panels
-cmap = "RdBu"#cm.vanimo
+cmap = "RdBu"  # (cmcrameri.cm.vanimo was an alternative; dropped to avoid an undeclared dependency)
 norm = colors.SymLogNorm(linthresh=0.01, vmin=-100, vmax=100, base=10)
 
 fig, axs = plt.subplots(1, 3, figsize=(15, 5), sharey=True,

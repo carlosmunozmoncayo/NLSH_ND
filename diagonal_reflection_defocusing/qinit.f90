@@ -57,7 +57,8 @@ subroutine qinit(meqn,mbc,mx,my,xlower,ylower,&
             ! call exact_solution(q(:,i,j),xp,yp,0.d0)
             ! temp_array = soliton_NLSH_1D(sim_var,0.d0,kappa,mu,sigma,K0,K1,soliton_speed,0.d0,0.d0)
             !Gray soliton with k=0:
-            temp_array = grey_soliton_NLSH_1D(x=sim_var,t=0.d0,tau=tau,kappa=kappa,sigma=sigma,soliton_speed=soliton_speed,x0=0.d0,zeta=-0.5*PI,well_prepared=.TRUE.)
+            temp_array = grey_soliton_NLSH_1D(x=sim_var,t=0.d0,tau=tau,kappa=kappa,sigma=sigma, &
+                  soliton_speed=soliton_speed,x0=0.d0,zeta=-0.5*PI,well_prepared=.TRUE.)
             q(1,i,j) = temp_array(1) !Real part of q0
             q(2,i,j) = temp_array(2) !Imaginary part of q0
             q(4,i,j) = temp_array(3) !Real part of q1

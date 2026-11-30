@@ -27,7 +27,7 @@ The theory lines start from the measured deviation at t = 0.  To first order
 this is |eps_+ + eps_-|, which depends on the (complex) eigenvector and can lie
 anywhere between 0 and 2 eps.
 
-Output: ../paper/figures/defocusing_MI_growth.pdf
+Output: defocusing_MI_growth.pdf (written next to this script)
 """
 import os
 import sys
