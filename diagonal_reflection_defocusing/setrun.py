@@ -41,7 +41,7 @@ def setrun(claw_pkg='amrclaw'):
     probdata.add_param('tau',           1.e-3,  'tau realaxation parameter (<<1 closer to NLS)')
     probdata.add_param('kappa',         -2.0,   'kappa nonlinearity parameter (<0 for defocusing)')
     probdata.add_param('pnonlinear',    3.0,    'p nonlinearity parameter (p=3 or p=5 are standard)')
-    probdata.add_param('srcintegrator', 'exact','source integrator type: exact, dirk22, or be')
+    probdata.add_param('srcintegrator', 'sts','source integrator: sts (split trapezoidal Strang, default), exact, dirk22, or be')
     probdata.add_param('inclusion_idx', 0,'index for inclusion in aux array if any (0 for no inclusion)')
     probdata.add_param('inclusion_type', 'none','type of (boundary conditions for) inclusion (e.g., "dirichlet" or "neumann")')
     

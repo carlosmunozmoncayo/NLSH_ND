@@ -41,7 +41,7 @@ def setrun(claw_pkg='amrclaw'):
     probdata.add_param('tau',           1.e-3,  'tau realaxation parameter (<<1 closer to NLS)')
     probdata.add_param('kappa',         -1.0,   'kappa nonlinearity parameter (<0 for defocusing)')
     probdata.add_param('pnonlinear',    3.0,    'p nonlinearity parameter (p=3 or p=5 are standard)')
-    probdata.add_param('srcintegrator', 'exact','source integrator type: exact, dirk22, or be')
+    probdata.add_param('srcintegrator', 'sts','source integrator: sts (split trapezoidal Strang, default), exact, dirk22, or be')
     probdata.add_param('inclusion_idx', 8,'index for inclusion in aux array if any (0 for no inclusion)') #Fortran indexing
     probdata.add_param('inclusion_type', 'potential','type of (boundary conditions for) inclusion (e.g., "dirichlet" or "neumann")') #flag_inclusion
     
@@ -71,8 +71,8 @@ def setrun(claw_pkg='amrclaw'):
     clawdata.upper[1] = 50.#30.0          # yupper
     
     # Number of grid cells:
-    clawdata.num_cells[0] = 200#120     # mx
-    clawdata.num_cells[1] = 200#120   # my
+    clawdata.num_cells[0] = 125     # mx
+    clawdata.num_cells[1] = 125     # my
     
 
     # ---------------
@@ -283,9 +283,9 @@ def setrun(claw_pkg='amrclaw'):
     amrdata.amr_levels_max = 3
 
     # List of refinement ratios at each level (length at least amr_level_max-1)
-    amrdata.refinement_ratios_x = [5,5,1]
-    amrdata.refinement_ratios_y = [5,5,1]
-    amrdata.refinement_ratios_t = [5,5,1]
+    amrdata.refinement_ratios_x = [5,4,1]
+    amrdata.refinement_ratios_y = [5,4,1]
+    amrdata.refinement_ratios_t = [5,4,1]
 
 
     # Specify type of each aux variable in amrdata.auxtype.

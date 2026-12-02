@@ -54,6 +54,8 @@ MODULES = \
   $(NLSH_ND_SRC)/2d/soliton_module.f90 \
   $(NLSH_ND_SRC)/2d/gauges_module.f90 \
   $(NLSH_ND_SRC)/2d/cparam_mod.f90 \
+  $(NLSH_ND_SRC)/2d/nlsh_sts.f90 \
+  potential_module.f90 \
   mapc2p.f90 \
 
 SOURCES = \
@@ -62,6 +64,7 @@ SOURCES = \
   b4step2.f90 \
   bc2amr.f90 \
   src2.f90 \
+  $(NLSH_ND_SRC)/2d/upbnd.f \
   $(NLSH_ND_SRC)/2d/setprob.f90 \
   $(NLSH_ND_SRC)/2d/rpn2_nlsh_mapped.f90 \
   $(NLSH_ND_SRC)/2d/rpt2_nlsh_mapped.f90 \

@@ -8,7 +8,9 @@ subroutine b4step2(mbc,mx,my,meqn,q,xlow,ylow,dxc,dyc,t,dt,maux,aux)
     use amr_module, only: xlower, ylower
     use map_module, only: mapc2p
     use soliton_module, only: theta, plane_wave_NLS, plane_wave_NLSH
-    use cparam_mod, only: tau,kappa,pnonlinear,inclusion_type,inclusion_idx
+    use cparam_mod, only: tau,kappa,pnonlinear,inclusion_type,inclusion_idx,srcintegrator
+    use potential_module, only: potential_fun
+    use nlsh_sts_module, only: nlsh_sts_predictor
     implicit none
     integer, intent(in) :: mbc,mx,my,meqn,maux
     real(kind=8), intent(in) :: xlow,ylow,dxc,dyc,t,dt
@@ -27,6 +29,7 @@ subroutine b4step2(mbc,mx,my,meqn,q,xlow,ylow,dxc,dyc,t,dt,maux,aux)
     real(kind=8) :: z0, w0
 
     real(kind=8) :: inside_inclusion
+    real(kind=8), allocatable :: vpot(:,:)
 
 
     if (kappa>0.d0) then
@@ -99,6 +102,24 @@ subroutine b4step2(mbc,mx,my,meqn,q,xlow,ylow,dxc,dyc,t,dt,maux,aux)
 
         end do
     end do
+
+    ! sts: predictor of the split trapezoidal source step, applied
+    ! after the wave generator/sponges and the inclusion so that step2 sees
+    ! the predicted state everywhere (ghost cells included).
+    if (trim(srcintegrator) == 'sts') then
+        if (trim(inclusion_type) == 'potential') then
+            allocate(vpot(1-mbc:mx+mbc,1-mbc:my+mbc))
+            do j=1-mbc,my+mbc
+                do i=1-mbc,mx+mbc
+                    vpot(i,j) = potential_fun(aux(inclusion_idx,i,j))
+                end do
+            end do
+            call nlsh_sts_predictor(mbc,mx,my,meqn,q,dt,vpot)
+            deallocate(vpot)
+        else
+            call nlsh_sts_predictor(mbc,mx,my,meqn,q,dt)
+        end if
+    end if
 
     contains
     function transition_function(s,s0,s1,optional_transition_type_fun,optional_shape) result(fs)
