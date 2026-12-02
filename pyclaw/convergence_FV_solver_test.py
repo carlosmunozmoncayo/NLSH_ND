@@ -10,7 +10,7 @@ suffix = '' if source_scheme == 'sts' else '_' + source_scheme
 #The test is performed for different values of tau and grid resolutions, and the errors are computed in L2 norm for q0 and q1, as well as the mass drift. 
 #The results are plotted to show convergence with respect to grid refinement.
 
-tau_list = [1, 0.1, 0.01, 0.001]
+tau_list = [1, 0.1, 0.01, 0.001, 0.0001]
 
 mx_list = [32, 64, 128, 256]
 
@@ -150,7 +150,7 @@ ax[1].set_xscale('log')
 ax[1].set_xlabel(r'$t$')
 
 #SEt legend above the plots
-ax[2].legend(loc='upper center', bbox_to_anchor=(-0.75, 1.15), ncol=7, fontsize=fs2)
+ax[2].legend(loc='upper center', bbox_to_anchor=(-0.75, 1.15), ncol=8, fontsize=fs2)
 ax[0].set_ylabel(r'$||q_0^{\text{Num}}(T)-q_0^{\text{Ex}}(T)||_2$')
 ax[1].set_ylabel(r'$|\bar{M}(t)-\bar{M}(0)|$ (finest grid)')
 ax[2].set_ylabel(r'$|\bar{M}(T)-\bar{M}(0)|$')
