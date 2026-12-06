@@ -13,8 +13,8 @@ mapc2p = map_module.vectorized_mapc2p
 fs1 = 22
 fs2 = 25
 
-nx = 400#1600
-ny = 80#320
+nx = 200#1600
+ny = 40#320
 
 nx_lines = 50
 ny_lines = 10

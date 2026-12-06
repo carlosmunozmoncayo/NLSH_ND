@@ -71,8 +71,8 @@ def setrun(claw_pkg='amrclaw'):
     clawdata.upper[1] = 1.          # yupper
     
     # Number of grid cells:
-    clawdata.num_cells[0] = 800#1600      # mx
-    clawdata.num_cells[1] = 160#320     # my
+    clawdata.num_cells[0] = 200#1600      # mx
+    clawdata.num_cells[1] = 40#320     # my
     
 
     # ---------------
