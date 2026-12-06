@@ -46,8 +46,10 @@ def plot_amplitude_frames(frames, vmin=0.7, vmax=1.0, cmap='jet',
         w0 = gridtools.grid_output_2d(framesoln, 3, XOUT, YOUT)
         amplitude = np.sqrt(z0**2 + w0**2)
 
-        ax.pcolormesh(XPLOT, YPLOT, amplitude, shading='auto',
-                      cmap=cmap, vmin=vmin, vmax=vmax)
+        # ax.pcolormesh(XPLOT, YPLOT, amplitude, shading='auto',
+        #               cmap=cmap, vmin=vmin, vmax=vmax)
+        ax.contourf(XPLOT, YPLOT, amplitude, levels=50,
+                            cmap=cmap, vmin=vmin, vmax=vmax)
 
         for i in range(XPLOT_l.shape[0]):
             ax.plot(XPLOT_l[i, :], YPLOT_l[i, :], color='w', linewidth=0.5)
