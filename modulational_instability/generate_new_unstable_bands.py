@@ -60,6 +60,6 @@ fig.subplots_adjust(right=0.87)
 cbar_ax = fig.add_axes([0.89, 0.11, 0.02, 0.77])
 cbar = fig.colorbar(plt.cm.ScalarMappable(norm=norm, cmap=cmap),
                     cax=cbar_ax, extend='both')
-cbar.set_label(r'$\theta(\kappa\sigma^{p-1}, \tau)$', fontsize=fs2)
+cbar.set_label(r'$\Lambda(\kappa\sigma^{p-1}, \tau)$', fontsize=fs2)
 cbar.ax.tick_params(labelsize=fs1)
 plt.savefig('new_MI_unstable_band.png', bbox_inches='tight', dpi=300)
