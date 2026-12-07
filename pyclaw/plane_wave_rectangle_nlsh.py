@@ -23,7 +23,8 @@ def setup(kernel_language='Fortran', use_petsc=False, outdir='./_output',
           solver_type='classic',
           tau = tau,
           disable_output=False, num_cells=(50, 50), tfinal = 5, branch="physical",
-            pnonlinear = pnonlinear, kappa = kappa, sigma = sigma):
+            pnonlinear = pnonlinear, kappa = kappa, sigma = sigma,
+            source_scheme = 'sts'):
     from clawpack import riemann
 
     if use_petsc:
@@ -32,12 +33,18 @@ def setup(kernel_language='Fortran', use_petsc=False, outdir='./_output',
         from clawpack import pyclaw
 
     if solver_type=='classic':
-        solver=pyclaw.ClawSolver2D(rs_nlsh_2d)
+        if source_scheme == 'sts':
+            from nlsh_sts import ClawSolver2D_STS
+            solver = ClawSolver2D_STS(rs_nlsh_2d, pyclaw)
+        elif source_scheme == 'strang_exact':
+            solver=pyclaw.ClawSolver2D(rs_nlsh_2d)
+            solver.step_source = exact_source_step_NLSH
+            solver.source_split = 2
+        else:
+            raise ValueError("source_scheme must be 'sts' or 'strang_exact'")
         solver.dimensional_split=False
         solver.limiters = 0 #No limiting to the best of my knowledge
         #The loop in limiters.tvd.limit should be bypassed since 0 is not a valid key
-        solver.step_source = exact_source_step_NLSH
-        solver.source_split = 2
         solver.order = 2
         solver.cfl_max = 1
         solver.cfl_desired = 0.99

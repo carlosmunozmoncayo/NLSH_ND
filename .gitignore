@@ -1,0 +1,20 @@
+# Directories that start with an underscore
+_*/
+
+# Files that start with "fort."
+fort.*
+
+# Files that end with these extensions
+*.data
+*.o
+*.mod
+*.pkl
+*.pdf
+*.png
+*.log
+*.plots
+*.output
+*.DS_Store
+*.npz
+
+xamr

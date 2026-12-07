@@ -168,44 +168,8 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                     if (abs(effective_mod(1)+1.d0)<1.e-3) then
                             effective_mod = -1.d0
                     end if
-                    ! phase= theta(xp,time,soliton_speed,mu,0.d0)
-                    ! phase_interior(1)   = -sigma*cos(phase) !Real part of q0_bg
-                    ! phase_interior(2)   = -sigma*sin(phase) !Imag part of q1_bg
-                    ! phase_x_interior(1) = -phase_interior(2)*0.5d0*soliton_speed
-                    ! phase_x_interior(2) =  phase_interior(1)*0.5d0*soliton_speed !Imag part from phase gradient
-                    ! !2. Get perturbation from background at interior cell
-                    ! phase_interior(1)   = val(1,nxl+1,j) - phase_interior(1)
-                    ! phase_x_interior(1) = val(2,nxl+1,j) - phase_x_interior(1)
-                    ! phase_y_interior(1) = val(3,nxl+1,j) !No y background component
-                    ! phase_interior(2)   = val(4,nxl+1,j) - phase_interior(2)
-                    ! phase_x_interior(2) = val(5,nxl+1,j) - phase_x_interior(2)
-                    ! phase_y_interior(2) = val(6,nxl+1,j) !No y background component
-                    ! !3. Rotate phase gradient perturbations to normal/tangential components
-                    ! ct = aux(1, nxl + 1, j) ! cos angle between grid lines and x-axis
-                    ! st = aux(2, nxl + 1, j) ! sin angle between grid lines and x-axis
-                    ! u_normal(1)     = ct * phase_x_interior(1) + st * phase_y_interior(1) ! Real part
-                    ! u_normal(2)     = ct * phase_x_interior(2) + st * phase_y_interior(2) ! Imag part
-                    ! u_tangential(1) = -st * phase_x_interior(1) + ct * phase_y_interior(1)
-                    ! u_tangential(2) = -st * phase_x_interior(2) + ct * phase_y_interior(2) ! Imag part
-                    ! !4. We negate the normal component beforehand to copy it to ghost cell later
-                    ! !we leave the tangential component alone (slip wall)
-                    ! u_normal(1) = -u_normal(1)
-                    ! u_normal(2) = -u_normal(2)
-                    ! !5.Rotate perturbation back to cartesian components (to be added to ghost cell background below)
-                    ! phase_x_interior(1) = ct * u_normal(1) - st * u_tangential(1) ! Real part
-                    ! phase_x_interior(2) = ct * u_normal(2) - st * u_tangential(2) ! Imag part
-                    ! phase_y_interior(1) = st * u_normal(1) + ct * u_tangential(1) ! Real part
-                    ! phase_y_interior(2) = st * u_normal(2) + ct * u_tangential(2) ! Imag part
-                    !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
                     do i=1, nxl
                         xc = xlo_patch + (i - 0.5d0) * hx
-                        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        !Exact solution for homogeneous problem
-                        ! call mapc2p(xc,yc,xp,yp)
-                        ! call exact_solution(val(:, i, j),xp,yp,time)
-                        ! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        !Dirichlet BCs (background plane wave)
-                        ! temp_boundary_value(1:4) = plane_wave_NLS(xp,time,kappa,sigma,k_plane_wave)
                         temp_boundary_value(1:4) = plane_wave_NLSH(xp,time,kappa,sigma,k_plane_wave,tau,1.d0)
                         call mapc2p(xc,yc,xp,yp)
                         val(:,i,j) = 0.d0
@@ -213,22 +177,6 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                         val(4,i,j) = temp_boundary_value(2)*effective_mod(1)
                         val(2,i,j) = -temp_boundary_value(3)
                         val(5,i,j) = -temp_boundary_value(4)
-                        ! !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        ! !Zero flux BCs for dark solitons
-                        ! !6. Compute the background value at the ghost cell
-                        ! call mapc2p(xc,yc,xp,yp)
-                        ! phase = theta(xp,time,soliton_speed,mu,0.d0) 
-                        ! phase_ghost(1) = -sigma*cos(phase) !Real part of q0_bg
-                        ! phase_ghost(2) = -sigma*sin(phase) !Real part of q1_bg
-                        ! phase_x_ghost(1) = -phase_ghost(2)*0.5d0*soliton_speed
-                        ! phase_x_ghost(2) =  phase_ghost(1)*0.5d0*soliton_speed !Imag part from phase gradient
-                        ! !7. Set final ghost cell value as background + perturbation, copying phase perturbation
-                        ! val(1,i,j) = phase_ghost(1)   + phase_interior(1) !Background at ghost + interior perturbation
-                        ! val(2,i,j) = phase_x_ghost(1) + phase_x_interior(1) !Background at ghost + interior perturbation with negated normal component
-                        ! val(3,i,j) = phase_y_ghost(1) + phase_y_interior(1)
-                        ! val(4,i,j) = phase_ghost(2)   + phase_interior(2)
-                        ! val(5,i,j) = phase_x_ghost(2) + phase_x_interior(2)
-                        ! val(6,i,j) = phase_y_ghost(2) + phase_y_interior(2)
                     end do
                 end do
             case(1) ! Zero-order extrapolation
@@ -245,9 +193,7 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                 do j = 1, ncol
                     do i=1, nxl
                         ! Mirror values about the boundary
-                        val(:, i, j) = val(:, 2 * nxl + 1 - i, j)
-                        ct = aux(1, 2 * nxl + 1 - i, j) ! cos angle between grid lines and x-axis
-                        st = aux(2, 2 * nxl + 1 - i, j) ! sin angle between grid lines and x-axis
+                        call mirror_ghost(i, j, 1, xlower, ct, st)
                         ! Rotate to normal/tangential components
                         u_normal(1) =  ct * val(2, i, j) + st * val(3, i, j) ! Real part
                         u_tangential(1) = -st * val(2, i, j) + ct * val(3, i, j)
@@ -297,44 +243,6 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                         temp_boundary_value(1:4) = plane_wave_NLSH(xp,time,kappa,sigma,k_plane_wave,tau,1.d0)
                         effective_mod(1) = val(1,ibeg-1,j)*temp_boundary_value(1)+val(4,ibeg-1,j)*temp_boundary_value(2)
                         effective_mod(1) = effective_mod(1)/(temp_boundary_value(1)**2+temp_boundary_value(2)**2)
-                        ! if (abs(effective_mod(1)-1.d0)<1.e-2) then
-                        !         effective_mod = 1.d0
-                        ! end if
-                        ! phase= theta(xp,time,soliton_speed,mu,0.d0)
-                        ! phase_interior(1) = sigma*cos(phase) !Real part of q0_bg
-                        ! phase_interior(2) = sigma*sin(phase) !Imag part of q1_bg
-                        ! phase_x_interior(1) = -phase_interior(2)*0.5d0*soliton_speed
-                        ! phase_x_interior(2) =  phase_interior(1)*0.5d0*soliton_speed !Imag part from phase gradient
-                        ! !2. Get perturbation from background at interior cell
-                        ! phase_interior(1)   = val(1,ibeg-1,j) - phase_interior(1)
-                        ! phase_x_interior(1) = val(2,ibeg-1,j) - phase_x_interior(1)
-                        ! phase_y_interior(1) = val(3,ibeg-1,j) !No y background component
-                        ! phase_interior(2)   = val(4,ibeg-1,j) - phase_interior(2)
-                        ! phase_x_interior(2) = val(5,ibeg-1,j) - phase_x_interior(2)
-                        ! phase_y_interior(2) = val(6,ibeg-1,j) !No y background component
-                        ! !3. Rotate phase gradient perturbations to normal/tangential components
-                        ! ct = aux(1, ibeg, j) ! cos angle between grid lines and x-axis (+1 index since aux at left edge of cell)
-                        ! st = aux(2, ibeg, j) ! sin angle between grid lines and x-axis (+1 index since aux at left edge of cell)
-                        ! u_normal(1) = ct * phase_x_interior(1) + st * phase_y_interior(1) ! Real part
-                        ! u_normal(2) = ct * phase_x_interior(2) + st * phase_y_interior(2) ! Imag part
-                        ! u_tangential(1) = -st * phase_x_interior(1) + ct * phase_y_interior(1)
-                        ! u_tangential(2) = -st * phase_x_interior(2) + ct * phase_y_interior(2) ! Imag part
-                        ! !4. We negate the normal component beforehand to copy it to ghost cell later
-                        ! !we leave the tangential component alone (slip wall)
-                        ! u_normal(1) = -u_normal(1)
-                        ! u_normal(2) = -u_normal(2)
-                        ! !5.Rotate perturbation back to cartesian components (to be added to ghost cell background below)
-                        ! phase_x_interior(1) = ct * u_normal(1) - st * u_tangential(1) ! Real part
-                        ! phase_y_interior(1) = st * u_normal(1) + ct * u_tangential(1) ! Real part
-                        ! phase_x_interior(2) = ct * u_normal(2) - st * u_tangential(2) ! Imag part
-                        ! phase_y_interior(2) = st * u_normal(2) + ct * u_tangential(2) ! Imag part
-                        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        !Exact solution for homogeneous problem
-                        ! call mapc2p(xc,yc,xp,yp)
-                        ! call exact_solution(val(:, i, j),xp,yp,time)
-                        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        !Dirichlet BCs (background plane wave)
-                        ! temp_boundary_value(1:4) = plane_wave_NLS(xp,time,kappa,sigma,k_plane_wave)
                         call mapc2p(xc,yc,xp,yp)
                         temp_boundary_value(1:4) = plane_wave_NLSH(xp,time,kappa,sigma,k_plane_wave,tau,1.d0)
                         val(:,i,j) = 0.d0
@@ -342,22 +250,6 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                         val(4,i,j) = val(4,ibeg-1,j)!temp_boundary_value(2)*effective_mod(1)
                         val(2,i,j) = -val(2,ibeg-1,j)!temp_boundary_value(3)
                         val(5,i,j) = -val(5,ibeg-1,j)!temp_boundary_value(4)
-                        !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-                        ! !Zero flux BCs for dark solitons
-                        ! !6. Compute the background value at the ghost cell
-                        ! call mapc2p(xc,yc,xp,yp)
-                        ! phase = theta(xp,time,soliton_speed,mu,0.d0) 
-                        ! phase_ghost(1) = sigma*cos(phase) !Real part of q0_bg
-                        ! phase_ghost(2) = sigma*sin(phase) !Real part of q1_bg
-                        ! phase_x_ghost(1) = -phase_ghost(2)*0.5d0*soliton_speed
-                        ! phase_x_ghost(2) =  phase_ghost(1)*0.5d0*soliton_speed !Imag part from phase gradient
-                        ! !7. Set final ghost cell value as background + perturbation, copying phase perturbation
-                        ! val(1,i,j) = phase_ghost(1)   + phase_interior(1)
-                        ! val(2,i,j) = phase_x_ghost(1) + phase_x_interior(1) !Background at ghost + interior perturbation with negated normal component
-                        ! val(3,i,j) = phase_y_ghost(1) + phase_y_interior(1)
-                        ! val(4,i,j) = phase_ghost(2)   + phase_interior(2)
-                        ! val(5,i,j) = phase_x_ghost(2) + phase_x_interior(2)
-                        ! val(6,i,j) = phase_y_ghost(2) + phase_y_interior(2)
                     end do
                 end do
 
@@ -375,10 +267,7 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                 do i=ibeg, nrow
                     do j = 1, ncol
                         ! Mirror values about the boundary
-                        val(:, i, j) = val(:, 2 * ibeg - 1 - i, j)
-                        ct = aux(1, 2 * ibeg - i, j) ! cos angle between grid lines and x-axis
-                        ! +1 index since the aux array is collocated at the left edge of the cell
-                        st = aux(2, 2 * ibeg - i, j) ! sin angle between grid lines and x-axis
+                        call mirror_ghost(i, j, 1, xupper, ct, st)
                         ! Rotate to normal/tangential components
                         u_normal(1) =  ct * val(2, i, j) + st * val(3, i, j) ! Real part
                         u_tangential(1) = -st * val(2, i, j) + ct * val(3, i, j)
@@ -440,9 +329,7 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                 do j = 1, nyb
                     do i = 1, nrow
                         ! Mirror values about the boundary
-                        val(:,i,j) = val(:, i, 2 * nyb + 1 - j)
-                        ct = aux(4, i, 2 * nyb + 1 - j) ! cos angle between grid lines and x-axis
-                        st = aux(5, i, 2 * nyb + 1 - j) ! sin angle between grid lines and x-axis
+                        call mirror_ghost(i, j, 2, ylower, ct, st)
                         ! Rotate to normal/tangential components
                         u_normal(1) =  ct * val(2, i, j) + st * val(3, i, j) ! Real part
                         u_tangential(1) = -st * val(2, i, j) + ct * val(3, i, j)
@@ -505,10 +392,7 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
                 do j = jbeg, ncol 
                     do i = 1, nrow
                         ! Mirror values about the boundary
-                        val(:, i, j) = val(:, i, 2 * jbeg - 1 - j)
-                        ct = aux(4, i, 2 * jbeg - j) ! cos angle between grid lines and x-axis
-                        !+1 index since the aux array is collocated at the bottom edge of the cell
-                        st = aux(5, i, 2 * jbeg - j) ! sin angle between grid lines and x-axis
+                        call mirror_ghost(i, j, 2, yupper, ct, st)
                         ! Rotate to normal/tangential components
                         u_normal(1) =  ct * val(2, i, j) + st * val(3, i, j)
                         u_tangential(1) = -st * val(2, i, j) + ct * val(3, i, j)
@@ -534,5 +418,86 @@ subroutine bc2amr(val,aux,nrow,ncol,meqn,naux, hx, hy, level, time,   &
 
         end select
     end if
+
+contains
+
+    ! Ghost cell (ig, jg) beyond the wall xc = cw (idir = 1) or yc = cw
+    ! (idir = 2): set it to the interior solution at the mirror image of its
+    ! centre across the physical wall, and return the unit wall normal
+    ! (ct, st) used to reflect q1.  The mirror point is mapped back to
+    ! computational coordinates with Newton's method and the solution is
+    ! interpolated bilinearly from the interior cell centres.
+    ! (Copying the cell with the mirrored index instead, as before, is only
+    ! first order when the grid lines are not orthogonal to the wall.  The
+    ! resulting error grows like dx/sqrt(tau); on these skewed grids it
+    ! bends the incoming soliton front.)
+    subroutine mirror_ghost(ig, jg, idir, cw, ct, st)
+        integer, intent(in) :: ig, jg, idir
+        real(kind=8), intent(in) :: cw
+        real(kind=8), intent(out) :: ct, st
+        real(kind=8), parameter :: h = 1.d-7
+        real(kind=8) :: xg, yg, pgx, pgy, wx, wy, ax, ay, bx, by, tn, d
+        real(kind=8) :: pmx, pmy, xi, et, fx, fy, f1x, f1y, f2x, f2y
+        real(kind=8) :: j11, j12, j21, j22, det, fi, fj, wi, wj
+        integer :: it, i0, j0, ilo, ihi, jlo, jhi
+
+        xg = xlo_patch + (ig - 0.5d0) * hx
+        yg = ylo_patch + (jg - 0.5d0) * hy
+        call mapc2p(xg, yg, pgx, pgy)
+        ! foot of the ghost cell on the wall, wall tangent, initial guess
+        if (idir == 1) then
+            call mapc2p(cw, yg, wx, wy)
+            call mapc2p(cw, yg + 0.5d0 * hy, ax, ay)
+            call mapc2p(cw, yg - 0.5d0 * hy, bx, by)
+            xi = 2.d0 * cw - xg
+            et = yg
+        else
+            call mapc2p(xg, cw, wx, wy)
+            call mapc2p(xg + 0.5d0 * hx, cw, ax, ay)
+            call mapc2p(xg - 0.5d0 * hx, cw, bx, by)
+            xi = xg
+            et = 2.d0 * cw - yg
+        end if
+        tn = sqrt((ax - bx)**2 + (ay - by)**2)
+        ct =  (ay - by) / tn
+        st = -(ax - bx) / tn
+        ! mirror image of the ghost centre across the wall
+        d = (pgx - wx) * ct + (pgy - wy) * st
+        pmx = pgx - 2.d0 * d * ct
+        pmy = pgy - 2.d0 * d * st
+        ! its computational coordinates
+        do it = 1, 30
+            call mapc2p(xi, et, fx, fy)
+            fx = fx - pmx
+            fy = fy - pmy
+            if (abs(fx) + abs(fy) < 1.d-12) exit
+            call mapc2p(xi + h, et, f1x, f1y)
+            call mapc2p(xi - h, et, f2x, f2y)
+            j11 = (f1x - f2x) / (2.d0 * h)
+            j21 = (f1y - f2y) / (2.d0 * h)
+            call mapc2p(xi, et + h, f1x, f1y)
+            call mapc2p(xi, et - h, f2x, f2y)
+            j12 = (f1x - f2x) / (2.d0 * h)
+            j22 = (f1y - f2y) / (2.d0 * h)
+            det = j11 * j22 - j12 * j21
+            xi = xi - ( j22 * fx - j12 * fy) / det
+            et = et - (-j21 * fx + j11 * fy) / det
+        end do
+        ! bilinear interpolation from the interior cells of this patch
+        ilo = max(1, nint((xlower - xlo_patch) / hx) + 1)
+        ihi = min(nrow, nint((xupper - xlo_patch) / hx))
+        jlo = max(1, nint((ylower - ylo_patch) / hy) + 1)
+        jhi = min(ncol, nint((yupper - ylo_patch) / hy))
+        fi = (xi - xlo_patch) / hx + 0.5d0
+        fj = (et - ylo_patch) / hy + 0.5d0
+        i0 = max(ilo, min(ihi - 1, floor(fi)))
+        j0 = max(jlo, min(jhi - 1, floor(fj)))
+        wi = max(0.d0, min(1.d0, fi - i0))
+        wj = max(0.d0, min(1.d0, fj - j0))
+        val(:, ig, jg) = (1.d0 - wi) * (1.d0 - wj) * val(:, i0, j0)         &
+                       +         wi  * (1.d0 - wj) * val(:, i0 + 1, j0)     &
+                       + (1.d0 - wi) *         wj  * val(:, i0, j0 + 1)     &
+                       +         wi  *         wj  * val(:, i0 + 1, j0 + 1)
+    end subroutine mirror_ghost
 
 end subroutine bc2amr

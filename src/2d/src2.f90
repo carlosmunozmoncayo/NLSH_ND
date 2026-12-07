@@ -6,7 +6,11 @@ subroutine src2(meqn,mbc,mx,my,xlower,ylower,dx,dy,q,maux,aux,t,dt)
 !! Since we can show that mass is conserved for this substep, the source
 !! is linear and we can solve exactly by
 !! q(dt)= exp(dt S) q(0)
+!!
+!! srcintegrator = 'sts' (default): corrector of the split trapezoidal source
+!! step instead (predictor in b4step2), see nlsh_sts.f90.
     use cparam_mod, only: tau,kappa,pnonlinear,srcintegrator
+    use nlsh_sts_module, only: nlsh_sts_corrector
     implicit none
     integer, intent(in) :: mbc,mx,my,meqn,maux
     real(kind=8), intent(in) :: xlower,ylower,dx,dy,t,dt
@@ -56,8 +60,18 @@ subroutine src2(meqn,mbc,mx,my,xlower,ylower,dx,dy,q,maux,aux,t,dt)
             end do
         end do
 
+    else if (trim(srcintegrator)=='sts') then
+        ! Corrector of the split trapezoidal source step (nlsh_sts.f90).
+        ! The predictor was applied in b4step2.  Requires
+        ! source_split = 'godunov' (src2 called once, after the flux update).
+        do j = 1, my
+            do i = 1, mx
+                q(:,i,j) = nlsh_sts_corrector(q(:,i,j),dt,0.d0)
+            end do
+        end do
+
     else
-        print *, 'Error: srcintegrator not recognized. Use exact, dirk22 or BE.'
+        print *, 'Error: srcintegrator not recognized. Use sts, exact, dirk22 or be.'
         stop
     end if
 

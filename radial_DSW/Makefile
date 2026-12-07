@@ -53,6 +53,7 @@ EXCLUDE_SOURCES = \
 MODULES = \
   mapc2p.f90 \
   $(NLSH_ND_SRC)/2d/cparam_mod.f90 \
+  $(NLSH_ND_SRC)/2d/nlsh_sts.f90 \
 
 SOURCES = \
   qinit.f90 \
@@ -62,6 +63,8 @@ SOURCES = \
   $(NLSH_ND_SRC)/2d/rpn2_nlsh_mapped.f90 \
   $(NLSH_ND_SRC)/2d/rpt2_nlsh_mapped.f90 \
   $(NLSH_ND_SRC)/2d/src2.f90 \
+  $(NLSH_ND_SRC)/2d/b4step2.f90 \
+  $(NLSH_ND_SRC)/2d/upbnd.f \
   $(NLSH_ND_SRC)/2d/flag2refine2.f90 \
 #-------------------------------------------------------------------
 # Include Makefile containing standard definitions and make options:

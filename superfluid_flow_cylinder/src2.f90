@@ -7,6 +7,8 @@ subroutine src2(meqn,mbc,mx,my,xlower,ylower,dx,dy,q,maux,aux,t,dt)
 !! is linear and we can solve exactly by
 !! q(dt)= exp(dt S) q(0)
     use cparam_mod, only: tau,kappa,pnonlinear,srcintegrator, inclusion_type,inclusion_idx
+    use potential_module, only: potential_fun
+    use nlsh_sts_module, only: nlsh_sts_corrector
     implicit none
     integer, intent(in) :: mbc,mx,my,meqn,maux
     real(kind=8), intent(in) :: xlower,ylower,dx,dy,t,dt
@@ -60,8 +62,21 @@ subroutine src2(meqn,mbc,mx,my,xlower,ylower,dx,dy,q,maux,aux,t,dt)
             end do
         end do
 
+    else if (trim(srcintegrator)=='sts') then
+        ! corrector of the split trapezoidal source step
+        ! (predictor in b4step2.f90, see src/2d/nlsh_sts.f90)
+        do i = 1, mx
+            do j = 1, my
+                if (trim(inclusion_type)=='potential') then
+                    q(:,i,j) = nlsh_sts_corrector(q(:,i,j),dt,potential_fun(aux(inclusion_idx,i,j)))
+                else
+                    q(:,i,j) = nlsh_sts_corrector(q(:,i,j),dt,0.d0)
+                end if
+            end do
+        end do
+
     else
-        print *, 'Error: srcintegrator not recognized. Use exact, dirk22 or BE.'
+        print *, 'Error: srcintegrator not recognized. Use sts, exact, dirk22 or be.'
         stop
     end if
 
@@ -182,18 +197,5 @@ contains
         auxImRK(6) = (y*q(3)    +c*q(6))/b
     end function auxImRK
 
-    pure function potential_fun(inside_inclusion)
-        !Repulsive potential function
-        implicit none
-        real(kind=8), intent(in) :: inside_inclusion
-        real(kind=8) :: potential_fun
-
-        ! Example: Circular potential well
-        if (inside_inclusion > 0.5d0) then
-            potential_fun = -100.0d0  ! High potential inside repulsive region
-        else
-            potential_fun = 0.0d0    ! Zero potential outside
-        end if
-    end function potential_fun
 
 end subroutine src2

@@ -1,12 +1,16 @@
+import sys
 import numpy as np
 import matplotlib.pyplot as plt
 from plane_wave_rectangle_nlsh import setup, plane_wave_NLSH_2D
+
+source_scheme = sys.argv[1] if len(sys.argv) > 1 else 'sts'
+suffix = '' if source_scheme == 'sts' else '_' + source_scheme
 
 #Convergence test for the FV solver for the NLSH in 2D, using the plane wave solution as a reference. 
 #The test is performed for different values of tau and grid resolutions, and the errors are computed in L2 norm for q0 and q1, as well as the mass drift. 
 #The results are plotted to show convergence with respect to grid refinement.
 
-tau_list = [1, 0.1, 0.01, 0.001]
+tau_list = [1, 0.1, 0.01, 0.001, 0.0001]
 
 mx_list = [32, 64, 128, 256]
 
@@ -55,11 +59,11 @@ def mass_temporal_drift(claw,tau):
 
 #Check if file with errors already exists
 import os
-if os.path.exists('convergence_errors.pkl') and os.path.exists('mass_temporal_drift.pkl'):
+if os.path.exists(f'convergence_errors{suffix}.pkl') and os.path.exists(f'mass_temporal_drift{suffix}.pkl'):
     import pickle
-    with open('convergence_errors.pkl', 'rb') as f:
+    with open(f'convergence_errors{suffix}.pkl', 'rb') as f:
         errors = pickle.load(f)
-    with open('mass_temporal_drift.pkl', 'rb') as f:
+    with open(f'mass_temporal_drift{suffix}.pkl', 'rb') as f:
         mass_temporal_drift_dict = pickle.load(f)
 else:
     errors = {}
@@ -67,7 +71,8 @@ else:
     for tau in tau_list:
         errors[tau] = np.zeros((len(mx_list), 3))  # Store errors for q0, q1, and mass drift
         for mx in mx_list:
-            claw = setup(tau=tau, num_cells=(mx, mx), tfinal=tfinal, pnonlinear=pnonlinear, kappa=kappa, sigma=sigma)
+            claw = setup(tau=tau, num_cells=(mx, mx), tfinal=tfinal, pnonlinear=pnonlinear, kappa=kappa, sigma=sigma,
+                         source_scheme=source_scheme)
             claw.run()
             q = claw.frames[-1].q
             dx = claw.frames[-1].state.grid.delta[0]
@@ -91,9 +96,9 @@ else:
         mass_temporal_drift_dict[tau] = mass_temporal_drift(claw, tau)
     #Save errors to a file
     import pickle
-    with open('convergence_errors.pkl', 'wb') as f:
+    with open(f'convergence_errors{suffix}.pkl', 'wb') as f:
         pickle.dump(errors, f)
-    with open('mass_temporal_drift.pkl', 'wb') as f:
+    with open(f'mass_temporal_drift{suffix}.pkl', 'wb') as f:
         pickle.dump(mass_temporal_drift_dict, f)
 
 #plot convergence results
@@ -145,11 +150,11 @@ ax[1].set_xscale('log')
 ax[1].set_xlabel(r'$t$')
 
 #SEt legend above the plots
-ax[2].legend(loc='upper center', bbox_to_anchor=(-0.75, 1.15), ncol=7, fontsize=fs2)
+ax[2].legend(loc='upper center', bbox_to_anchor=(-0.75, 1.15), ncol=8, fontsize=fs2)
 ax[0].set_ylabel(r'$||q_0^{\text{Num}}(T)-q_0^{\text{Ex}}(T)||_2$')
 ax[1].set_ylabel(r'$|\bar{M}(t)-\bar{M}(0)|$ (finest grid)')
 ax[2].set_ylabel(r'$|\bar{M}(T)-\bar{M}(0)|$')
-plt.savefig('convergence_FV_solver_NLSH.pdf',
+plt.savefig(f'convergence_FV_solver_NLSH{suffix}.pdf',
             bbox_inches='tight', pad_inches=0.02)
 plt.show()
 
@@ -164,6 +169,6 @@ plt.ylabel(r'$L^2$ error for $q_0$ at finest grid')
 plt.title(r'Error for $q_0$ at finest grid as a function of $\tau$')
 plt.legend()
 plt.grid()
-plt.savefig('convergence_FV_solver_NLSH_tau.pdf')
+plt.savefig(f'convergence_FV_solver_NLSH_tau{suffix}.pdf')
 plt.show()
 
